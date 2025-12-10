@@ -1,0 +1,37 @@
+# version: '3.8'
+
+services:
+  # 1. Your Application
+  node-app:
+    build: ./app
+    ports:
+      - "3000:3000"
+
+  # 2. Prometheus (The Database)
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+  # 3. Grafana (The Dashboard)
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin # Default password
+    ports:
+      - "3001:3000" # Grafana will be on localhost:3001
+
+  # 4. Node Exporter (Server Metrics)
+  node-exporter:
+    image: prom/node-exporter:latest
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command: 
+      - '--path.procfs=/host/proc' 
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'

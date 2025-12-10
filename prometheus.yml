@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 5s # Scrape every 5 seconds for this demo
+
+scrape_configs:
+  # Job 1: Monitor the Node.js App
+  - job_name: 'nodejs-app'
+    static_configs:
+      - targets: ['node-app:3000']
+
+  # Job 2: Monitor the Server itself (Node Exporter)
+  - job_name: 'server-metrics'
+    static_configs:
+      - targets: ['node-exporter:9100']
